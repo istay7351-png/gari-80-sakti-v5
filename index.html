@@ -1,114 +1,30 @@
-<!DOCTYPE html>
-<html>
-<head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GARI 80 SAKTI V5 - STRONG</title>
-<style>
-body{font-family:Arial; background:#111; color:white; text-align:center; padding:15px;}
-.box{background:#222; padding:15px; border-radius:12px; margin:10px 0;}
-#alert-box{padding:15px; background:yellow; color:black; font-weight:bold; font-size:18px; border-radius:10px;}
-input,select,button{padding:12px; font-size:16px; border-radius:8px; margin:5px; width:90%;}
-button{background:#00ff00; font-weight:bold; border:none;}
-.green{background:#00ff00 !important; color:black;}
-.red{background:#ff0000 !important; color:white;}
-</style>
-</head>
-<body>
+<!-- CHART OANDA - BALIKIN LAGI -->
+<div style="border:2px solid yellow; border-radius:12px; overflow:hidden; margin:10px 0; background:#000;">
+<div style="padding:10px; font-weight:bold; background:#111;">📈 CHART OANDA - XAUUSD M5</div>
 
-<h1>🔥 GARI 80 SAKTI V5 - STRONG 🔥</h1>
-<p>LSMA + PIVOT + VOL TICK | Bollinger Lama DIBUANG</p>
-
-<div id="alert-box">STANDBY - Masukkin Harga & Candle</div>
-
-<div class="box">
-<input type="number" id="harga" placeholder="Harga sekarang, contoh: 3645">
-<br>
-<select id="candle">
-<option value="BIASA">Candle: Biasa / Doji</option>
-<option value="HAMMER">Candle: Hammer</option>
-<option value="BULLISH ENGULFING">Candle: Bullish Engulfing</option>
-<option value="SHOOTING STAR">Candle: Shooting Star</option>
-<option value="BEARISH ENGULFING">Candle: Bearish Engulfing</option>
-</select>
-<br>
-<select id="vol">
-<option value="KECIL">Vol Tick: Kecil</option>
-<option value="GEDE">Vol Tick: Gede / Naik</option>
-</select>
-<br>
-<button onclick="cekStrong()">CEK SINYAL STRONG</button>
+<!-- TradingView Widget BEGIN -->
+<div class="tradingview-widget-container">
+  <div id="tradingview_chart"></div>
+  <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+  <script type="text/javascript">
+  new TradingView.widget({
+    "width": "100%",
+    "height": 420,
+    "symbol": "OANDA:XAUUSD",
+    "interval": "5",
+    "timezone": "Asia/Jakarta",
+    "theme": "dark",
+    "style": "1",
+    "locale": "id",
+    "toolbar_bg": "#f1f3f6",
+    "enable_publishing": false,
+    "hide_top_toolbar": false,
+    "save_image": false,
+    "container_id": "tradingview_chart"
+  });
+  </script>
 </div>
+<!-- TradingView Widget END -->
 
-<div class="box" id="hasil" style="text-align:left; font-size:16px; line-height:1.6;">
-Hasil bakal muncul di sini bro...
+<p style="font-size:13px; color:#aaa; padding:0 10px 10px;">Chart: OANDA XAUUSD M5 - LSMA Biru + Pivots 3689 / 3576 / 3522 - Harga sekarang di foto lu: 3.645,270</p>
 </div>
-
-<script>
-function cekStrong(){
-  let harga = parseFloat(document.getElementById("harga").value);
-  let candle = document.getElementById("candle").value;
-  let vol = document.getElementById("vol").value;
-  let alertBox = document.getElementById("alert-box");
-  let hasil = document.getElementById("hasil");
-
-  if(!harga){ alert("Masukkin harga dulu bro!"); return; }
-
-  // SETTING STRONG DARI CHART LU
-  let LSMA = 3620;
-  let RES = 3689.865;
-  let SUP = 3576.405;
-  let jarakLSMA = Math.abs(harga - LSMA);
-
-  let status = "PEMANASAN AJE - JANGAN ENTRY";
-  let arah = "WAIT";
-  let entry = "-", sl = "-", tp = "-";
-  let alasan = "";
-
-  // RULE STRONG: Harus Deket LSMA + Candle Kuat + Vol Gede
-  let deketLSMA = jarakLSMA <= 8;
-  let candleBuy = (candle=="HAMMER" || candle=="BULLISH ENGULFING");
-  let candleSell = (candle=="SHOOTING STAR" || candle=="BEARISH ENGULFING");
-
-  if(deketLSMA && candleBuy && vol=="GEDE" && harga >= LSMA){
-    status = "🔥 SINYAL KEDUA VALID - STRONG BUY 🔥";
-    arah = "BUY";
-    entry = harga;
-    sl = (harga - 4).toFixed(2);
-    tp = (harga + 6).toFixed(2);
-    alasan = "Harga retest LSMA + " + candle + " + Vol Gede. STRONG!";
-    alertBox.className = "green";
-    alertBox.innerHTML = "🔥 STRONG BUY! ENTRY " + entry;
-  } else if(deketLSMA && candleSell && vol=="GEDE" && harga <= LSMA){
-    status = "🔥 SINYAL KEDUA VALID - STRONG SELL 🔥";
-    arah = "SELL";
-    entry = harga;
-    sl = (harga + 4).toFixed(2);
-    tp = (harga - 6).toFixed(2);
-    alasan = "Harga retest LSMA + " + candle + " + Vol Gede. STRONG!";
-    alertBox.className = "red";
-    alertBox.innerHTML = "🔥 STRONG SELL! ENTRY " + entry;
-  } else {
-    if(harga >= RES){
-      alasan = "Harga udah di Resistance Pivot " + RES + ", JANGAN FOMO. Tunggu turun ke LSMA.";
-    } else if(harga <= SUP){
-      alasan = "Harga di Support Pivot " + SUP + ", tunggu pantulan ke LSMA.";
-    } else if(!deketLSMA){
-      alasan = "Harga " + harga + " masih jauh " + jarakLSMA.toFixed(1) + " poin dari LSMA " + LSMA + ". Belum retest.";
-    } else if(vol=="KECIL"){
-      alasan = "Udah di LSMA tapi Vol Tick KECIL, sinyal lemah. Tunggu Vol Gede.";
-    } else {
-      alasan = "Udah di LSMA tapi candle " + candle + " belum kuat. Tunggu Hammer / Engulfing.";
-    }
-    alertBox.style.background = "yellow";
-    alertBox.innerHTML = "PEMANASAN AJE - WAIT";
-  }
-
-  hasil.innerHTML = "<b>HARGA:</b> $" + harga + "<br><b>LSMA:</b> $" + LSMA + " (Jarak: " + jarakLSMA.toFixed(1) + ")<br><b>CANDLE:</b> " + candle + "<br><b>VOL:</b> " + vol + "<br><b>STATUS:</b> " + status + "<br><b>ARAH:</b> " + arah + "<br><b>ENTRY:</b> $" + entry + "<br><b>SL:</b> $" + sl + "<br><b>TP:</b> $" + tp + "<br><b>ALASAN:</b> " + alasan + "<br><b>PIVOT:</b> Res " + RES + " / Sup " + SUP;
-
-  if(status.includes("VALID")){
-    alert("🔥🔥 GARI 80 STRONG - " + arah + " ENTRY " + entry + " SL " + sl + " TP " + tp + " 🔥🔥");
-  }
-}
-</script>
-</body>
-  </html>
