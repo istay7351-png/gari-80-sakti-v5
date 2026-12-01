@@ -3,31 +3,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GARI 80 - SL 1 TP 8</title>
+<title>GARI 80 SAKTI V5 - SL 1 TP 8</title>
 <style>
-*{box-sizing:border-box}body{background:#0a0a0a;color:#fff;font-family:Arial;margin:0;padding:6px}
-h1{font-size:18px;text-align:center;color:#FFD700;margin:4px 0}
-.box{background:#1a1a1a;border:1px solid #333;border-radius:10px;padding:10px;margin:6px 0;text-align:center}
-button{width:100%;padding:13px;background:#FFD700;color:#000;font-weight:bold;border:none;border-radius:10px;font-size:16px}
-#hasil{font-size:15px;font-weight:bold;padding:12px;border-radius:10px;background:#222;margin-top:8px}
-.big{font-size:28px;color:#FFD700;font-weight:bold}
+*{box-sizing:border-box}
+body{background:#0a0a0a;color:white;font-family:Arial;margin:0;padding:6px}
+h1{font-size:18px;text-align:center;margin:4px 0;color:#FFD700}
+.box{background:#1a1a1a;border:1px solid #333;border-radius:10px;padding:10px;margin:6px 0}
+label{font-size:13px;color:#aaa}
+input,select{width:100%;padding:10px;margin:4px 0 8px;background:#222;color:white;border:1px solid #444;border-radius:8px;font-size:16px}
+button{width:100%;padding:13px;background:#FFD700;color:black;font-weight:bold;border:none;border-radius:10px;font-size:16px}
+#hasil{font-size:15px;font-weight:bold;text-align:center;padding:12px;border-radius:10px;margin-top:8px;background:#222}
 </style>
 </head>
 <body>
-<h1>🔥 GARI 80 - SL 1$ TP 8$ RR 1:8 🔥</h1>
 
-<div class="box">
-<div style="font-size:12px;color:#aaa">HARGA EMAS LIVE - AUTO GA PERLU KETIK</div>
-<div class="big" id="hargaLive">---</div>
-<div style="font-size:12px;color:#aaa" id="jam">Mengambil harga...</div>
-<div style="font-size:13px;margin-top:6px">LSMA: <b>3645.16</b> | Jarak: <b id="jarak">-</b> | Pivot: 3689 / 3576 / 3522</div>
-<button onclick="mulaiAuto()" id="btnAuto">▶️ MULAI AUTO CARI SINYAL</button>
-<div id="hasil">Klik MULAI AUTO, taro HP. Nanti bunyi kalo ada sinyal.</div>
-<div style="font-size:11px;color:#888;margin-top:6px">1x LOSE = -1$ | 1x WIN = +8$ | Bersih = +7$</div>
-</div>
+<h1>🔥 GARI 80 SAKTI V5 - SL 1$ TP 8$ 🔥</h1>
 
-<div style="border:2px solid yellow;border-radius:10px;overflow:hidden;background:#000;margin-top:6px">
-<div style="padding:6px;background:#111;font-size:13px;font-weight:bold">📈 CHART OANDA - XAUUSD M5 - LSMA + PIVOT</div>
+<!-- CHART - KAYA FOTO KANAN -->
+<div style="border:2px solid yellow;border-radius:10px;overflow:hidden;background:#000">
+<div style="padding:6px;background:#111;font-size:13px;font-weight:bold">📈 OANDA - XAUUSD M5 - LSMA + PIVOT</div>
 <div style="height:220px;overflow:hidden">
 <div class="tradingview-widget-container">
 <div id="tradingview_chart"></div>
@@ -37,28 +31,39 @@ new TradingView.widget({"width":"100%","height":220,"symbol":"OANDA:XAUUSD","int
 </script>
 </div>
 </div>
-<p style="font-size:11px;color:#aaa;padding:4px 8px;margin:0">Biru = LSMA | Putus-putus = Pivot</p>
+<p style="font-size:11px;color:#aaa;padding:4px 8px;margin:0">Biru = LSMA | Putus-putus = Pivot 3689 / 3576 / 3522</p>
+</div>
+
+<!-- STANDBY - KAYA FOTO KANAN -->
+<div class="box" style="border-color:yellow;background:#2a2200">STANDBY - Harga: 3645.27 | LSMA: 3645.16 | Pivot: 3689 / 3576 / 3522 | Vol Tick: 2 | Sesi: LONDON | <b>ENTRY ZONE: 3620-3660</b><br><span style="font-size:12px">SL 1$ TP 8$ = RR 1:8 | 1x Lose = 7 Profit</span></div>
+
+<!-- FORM MANUAL - KAYA FOTO KANAN -->
+<div class="box">
+<label>HARGA SEKARANG</label>
+<input id="harga" type="number" placeholder="Contoh: 3645" value="3645">
+<label>TIPE CANDLE M5</label>
+<select id="candle"><option value="Biasa">Biasa</option><option value="Hammer">Hammer / Pin Bar</option><option value="Engulfing">Engulfing</option></select>
+<label>VOLUME</label>
+<select id="vol"><option value="Kecil">Kecil</option><option value="Gede">Gede</option></select>
+<button onclick="cek()">CEK SINYAL STRONG</button>
+<div id="hasil">Masukkan harga lalu klik CEK</div>
 </div>
 
 <script>
-let hargaSebelum=0;
-let jalan=false;
-async function ambilHarga(){
-try{
-let r=await fetch('https://data-asg.goldprice.org/db/XAUUSD.json');
-let d=await r.json();
-let h=d.items[0].curr;
-document.getElementById('hargaLive').innerText=h.toFixed(2);
-document.getElementById('jam').innerText='Update: '+new Date().toLocaleTimeString('id-ID');
-let dist=Math.abs(h-3645.16);
-document.getElementById('jarak').innerText=dist.toFixed(2);
-if(jalan) cekAuto(h,dist);
-hargaSebelum=h;
-}catch(e){document.getElementById('jam').innerText='Gagal ambil harga, cek internet';}
-}
-function cekAuto(h,dist){
+function cek(){
+let h=parseFloat(document.getElementById('harga').value);
+let c=document.getElementById('candle').value;
+let v=document.getElementById('vol').value;
 let out=document.getElementById('hasil');
-let gerak=h-hargaSebelum;
-if(dist>20){out.style.background="#333";out.style.color="#fff";out.innerHTML="PEMANASAN AJE - Harga "+h.toFixed(2)+" masih jauh dari LSMA";return;}
-if(dist<5 && gerak>0.3){
-let entry=h;
+if(!h){out.innerHTML="Masukkan harga dulu bro";return;}
+let dist=Math.abs(h-3645.16);
+if(dist>20){out.style.background="#333";out.style.color="#fff";out.innerHTML="PEMANASAN AJE - Harga "+h+" masih jauh dari LSMA 3645.16 (jarak "+dist.toFixed(1)+") - JANGAN ENTRY";return;}
+if(c==="Biasa"||v==="Kecil"){out.style.background="#5a4a00";out.style.color="#fff";out.innerHTML="TUNGGU KONFIRMASI - Harga "+h+" deket LSMA tapi Candle "+c+" + Vol "+v+" belum kuat";return;}
+let slBuy=(h-1).toFixed(2);let tpBuy=(h+8).toFixed(2);
+out.style.background="#00c853";out.style.color="#000";
+out.innerHTML="🔥 STRONG BUY ENTRY "+h+" | SL "+slBuy+" (-1$) | TP "+tpBuy+" (+8$) | RR 1:8";
+let u=new SpeechSynthesisUtterance("Strong Buy Entry "+h+", Stop Loss satu dolar, Take Profit delapan dolar");speechSynthesis.speak(u);
+}
+</script>
+</body>
+  </html>
