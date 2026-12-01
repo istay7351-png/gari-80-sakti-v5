@@ -1,14 +1,22 @@
-<!-- CHART OANDA - KECIL + 2 INDIKATOR LSMA + PIVOT -->
-<div style="border:2px solid yellow; border-radius:12px; overflow:hidden; margin:10px 0; background:#000;">
-<div style="padding:8px; font-weight:bold; background:#111; font-size:14px;">📈 CHART OANDA - XAUUSD M5 - LSMA + PIVOT</div>
+<!-- CHART VERSI HP - PENDEK + SELULER -->
+<style>
+  /* KHUSUS HP - BIAR GA GEDE */
+  body{padding:5px !important;}
+  #chart-hp{height:200px !important; overflow:hidden;}
+  #chart-hp iframe{height:200px !important;}
+  h1{font-size:20px !important; margin:5px 0 !important;}
+</style>
 
-<div class="tradingview-widget-container">
+<div style="border:2px solid yellow; border-radius:10px; overflow:hidden; margin:5px 0; background:#000;">
+<div style="padding:6px; font-weight:bold; background:#111; font-size:13px;">📈 OANDA - XAUUSD M5 - LSMA + PIVOT</div>
+
+<div id="chart-hp" class="tradingview-widget-container">
   <div id="tradingview_chart"></div>
   <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
   <script type="text/javascript">
   new TradingView.widget({
     "width": "100%",
-    "height": 280,
+    "height": 200,
     "symbol": "OANDA:XAUUSD",
     "interval": "5",
     "timezone": "Asia/Jakarta",
@@ -17,7 +25,9 @@
     "locale": "id",
     "toolbar_bg": "#f1f3f6",
     "enable_publishing": false,
-    "hide_top_toolbar": false,
+    "hide_top_toolbar": true,
+    "hide_side_toolbar": true,
+    "hide_legend": false,
     "save_image": false,
     "studies": [
       "LSMA@tv-basicstudies",
@@ -27,5 +37,5 @@
   });
   </script>
 </div>
-<p style="font-size:12px; color:#aaa; padding:0 10px 10px; margin:0;">Biru = LSMA | Garis putus-putus = Pivot 3689 / 3576 / 3522 | Bawah = Vol Tick</p>
-</div>
+<p style="font-size:11px; color:#aaa; padding:4px 8px; margin:0;">Biru = LSMA | Putus-putus = Pivot | Bawah = Vol Tick</p>
+  </div>
