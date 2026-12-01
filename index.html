@@ -1,15 +1,14 @@
-<!-- CHART OANDA - BALIKIN LAGI -->
+<!-- CHART OANDA - KECIL + 2 INDIKATOR LSMA + PIVOT -->
 <div style="border:2px solid yellow; border-radius:12px; overflow:hidden; margin:10px 0; background:#000;">
-<div style="padding:10px; font-weight:bold; background:#111;">📈 CHART OANDA - XAUUSD M5</div>
+<div style="padding:8px; font-weight:bold; background:#111; font-size:14px;">📈 CHART OANDA - XAUUSD M5 - LSMA + PIVOT</div>
 
-<!-- TradingView Widget BEGIN -->
 <div class="tradingview-widget-container">
   <div id="tradingview_chart"></div>
   <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
   <script type="text/javascript">
   new TradingView.widget({
     "width": "100%",
-    "height": 420,
+    "height": 280,
     "symbol": "OANDA:XAUUSD",
     "interval": "5",
     "timezone": "Asia/Jakarta",
@@ -20,11 +19,13 @@
     "enable_publishing": false,
     "hide_top_toolbar": false,
     "save_image": false,
+    "studies": [
+      "LSMA@tv-basicstudies",
+      "PivotPointsStandard@tv-basicstudies"
+    ],
     "container_id": "tradingview_chart"
   });
   </script>
 </div>
-<!-- TradingView Widget END -->
-
-<p style="font-size:13px; color:#aaa; padding:0 10px 10px;">Chart: OANDA XAUUSD M5 - LSMA Biru + Pivots 3689 / 3576 / 3522 - Harga sekarang di foto lu: 3.645,270</p>
+<p style="font-size:12px; color:#aaa; padding:0 10px 10px; margin:0;">Biru = LSMA | Garis putus-putus = Pivot 3689 / 3576 / 3522 | Bawah = Vol Tick</p>
 </div>
