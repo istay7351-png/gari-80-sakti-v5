@@ -1,30 +1,64 @@
-function cekAuto(h, dist){
-  let out = document.getElementById('hasil');
-  let gerak = h - hargaSebelum;
-  if(dist > 20){ out.style.background="#333"; out.style.color="#fff"; out.innerHTML="PEMANASAN AJE - Harga "+h.toFixed(2)+" masih jauh dari LSMA"; return; }
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GARI 80 - SL 1 TP 8</title>
+<style>
+*{box-sizing:border-box}body{background:#0a0a0a;color:#fff;font-family:Arial;margin:0;padding:6px}
+h1{font-size:18px;text-align:center;color:#FFD700;margin:4px 0}
+.box{background:#1a1a1a;border:1px solid #333;border-radius:10px;padding:10px;margin:6px 0;text-align:center}
+button{width:100%;padding:13px;background:#FFD700;color:#000;font-weight:bold;border:none;border-radius:10px;font-size:16px}
+#hasil{font-size:15px;font-weight:bold;padding:12px;border-radius:10px;background:#222;margin-top:8px}
+.big{font-size:28px;color:#FFD700;font-weight:bold}
+</style>
+</head>
+<body>
+<h1>🔥 GARI 80 - SL 1$ TP 8$ RR 1:8 🔥</h1>
 
-  // STRONG BUY - SL 1$ TP 8$ = 1:8
-  if(dist < 5 && gerak > 0.3){
-    let entry = h;
-    let sl = (entry - 1).toFixed(2);
-    let tp = (entry + 8).toFixed(2);
-    out.style.background="#00c853"; out.style.color="#000";
-    out.innerHTML="🔥 STRONG BUY AUTO! ENTRY "+entry.toFixed(2)+" | SL "+sl+" (-1$) | TP "+tp+" (+8$) | RR 1:8 | 1x Lose = 7 Profit";
-    let u=new SpeechSynthesisUtterance("Strong Buy, Stop Loss satu dolar, Take Profit delapan dolar"); speechSynthesis.speak(u);
-    return;
-  }
+<div class="box">
+<div style="font-size:12px;color:#aaa">HARGA EMAS LIVE - AUTO GA PERLU KETIK</div>
+<div class="big" id="hargaLive">---</div>
+<div style="font-size:12px;color:#aaa" id="jam">Mengambil harga...</div>
+<div style="font-size:13px;margin-top:6px">LSMA: <b>3645.16</b> | Jarak: <b id="jarak">-</b> | Pivot: 3689 / 3576 / 3522</div>
+<button onclick="mulaiAuto()" id="btnAuto">▶️ MULAI AUTO CARI SINYAL</button>
+<div id="hasil">Klik MULAI AUTO, taro HP. Nanti bunyi kalo ada sinyal.</div>
+<div style="font-size:11px;color:#888;margin-top:6px">1x LOSE = -1$ | 1x WIN = +8$ | Bersih = +7$</div>
+</div>
 
-  // STRONG SELL - SL 1$ TP 8$ = 1:8
-  if(dist < 5 && gerak < -0.3){
-    let entry = h;
-    let sl = (entry + 1).toFixed(2);
-    let tp = (entry - 8).toFixed(2);
-    out.style.background="#ff1744"; out.style.color="#fff";
-    out.innerHTML="🔥 STRONG SELL AUTO! ENTRY "+entry.toFixed(2)+" | SL "+sl+" (+1$) | TP "+tp+" (-8$) | RR 1:8 | 1x Lose = 7 Profit";
-    let u=new SpeechSynthesisUtterance("Strong Sell, Stop Loss satu dolar, Take Profit delapan dolar"); speechSynthesis.speak(u);
-    return;
-  }
+<div style="border:2px solid yellow;border-radius:10px;overflow:hidden;background:#000;margin-top:6px">
+<div style="padding:6px;background:#111;font-size:13px;font-weight:bold">📈 CHART OANDA - XAUUSD M5 - LSMA + PIVOT</div>
+<div style="height:220px;overflow:hidden">
+<div class="tradingview-widget-container">
+<div id="tradingview_chart"></div>
+<script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+<script type="text/javascript">
+new TradingView.widget({"width":"100%","height":220,"symbol":"OANDA:XAUUSD","interval":"5","timezone":"Asia/Jakarta","theme":"dark","style":"1","locale":"id","enable_publishing":false,"hide_top_toolbar":true,"hide_side_toolbar":true,"save_image":false,"studies":["LSMA@tv-basicstudies","PivotPointsStandard@tv-basicstudies"],"container_id":"tradingview_chart"});
+</script>
+</div>
+</div>
+<p style="font-size:11px;color:#aaa;padding:4px 8px;margin:0">Biru = LSMA | Putus-putus = Pivot</p>
+</div>
 
-  out.style.background="#5a4a00"; out.style.color="#fff";
-  out.innerHTML="STANDBY - Harga "+h.toFixed(2)+" Deket LSMA, tunggu gerak kenceng...";
+<script>
+let hargaSebelum=0;
+let jalan=false;
+async function ambilHarga(){
+try{
+let r=await fetch('https://data-asg.goldprice.org/db/XAUUSD.json');
+let d=await r.json();
+let h=d.items[0].curr;
+document.getElementById('hargaLive').innerText=h.toFixed(2);
+document.getElementById('jam').innerText='Update: '+new Date().toLocaleTimeString('id-ID');
+let dist=Math.abs(h-3645.16);
+document.getElementById('jarak').innerText=dist.toFixed(2);
+if(jalan) cekAuto(h,dist);
+hargaSebelum=h;
+}catch(e){document.getElementById('jam').innerText='Gagal ambil harga, cek internet';}
 }
+function cekAuto(h,dist){
+let out=document.getElementById('hasil');
+let gerak=h-hargaSebelum;
+if(dist>20){out.style.background="#333";out.style.color="#fff";out.innerHTML="PEMANASAN AJE - Harga "+h.toFixed(2)+" masih jauh dari LSMA";return;}
+if(dist<5 && gerak>0.3){
+let entry=h;
