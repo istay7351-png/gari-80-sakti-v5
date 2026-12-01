@@ -1,82 +1,114 @@
 <!DOCTYPE html>
-<html lang="id">
+<html>
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GARI 80 SAKTI V5</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GARI 80 SAKTI V5 - STRONG</title>
 <style>
-body{background:#000;color:#fff;font-family:Arial;padding:12px;text-align:center;margin:0}
-.box{background:#111;border:2px solid gold;border-radius:15px;padding:14px;margin:10px auto;max-width:750px}
-button{background:gold;color:#000;padding:12px;border:none;border-radius:10px;font-weight:bold;width:100%;font-size:15px}
-input{width:100%;padding:12px;border-radius:10px;border:1px solid gold;background:#111;color:#fff;text-align:center;font-size:16px;font-weight:bold;box-sizing:border-box}
+body{font-family:Arial; background:#111; color:white; text-align:center; padding:15px;}
+.box{background:#222; padding:15px; border-radius:12px; margin:10px 0;}
+#alert-box{padding:15px; background:yellow; color:black; font-weight:bold; font-size:18px; border-radius:10px;}
+input,select,button{padding:12px; font-size:16px; border-radius:8px; margin:5px; width:90%;}
+button{background:#00ff00; font-weight:bold; border:none;}
+.green{background:#00ff00 !important; color:black;}
+.red{background:#ff0000 !important; color:white;}
 </style>
 </head>
 <body>
-<h2>🥇 GARI 80 SAKTI V5</h2>
-<p>Bollinger + AVG | XAUUSD M5 | JAM STRONG</p>
+
+<h1>🔥 GARI 80 SAKTI V5 - STRONG 🔥</h1>
+<p>LSMA + PIVOT + VOL TICK | Bollinger Lama DIBUANG</p>
+
+<div id="alert-box">STANDBY - Masukkin Harga & Candle</div>
+
 <div class="box">
-<h3>📈 CHART OANDA - XAUUSD M5</h3>
-<div id="tv_gold" style="height:420px;width:100%"></div>
-<script src="https://s3.tradingview.com/tv.js"></script>
+<input type="number" id="harga" placeholder="Harga sekarang, contoh: 3645">
+<br>
+<select id="candle">
+<option value="BIASA">Candle: Biasa / Doji</option>
+<option value="HAMMER">Candle: Hammer</option>
+<option value="BULLISH ENGULFING">Candle: Bullish Engulfing</option>
+<option value="SHOOTING STAR">Candle: Shooting Star</option>
+<option value="BEARISH ENGULFING">Candle: Bearish Engulfing</option>
+</select>
+<br>
+<select id="vol">
+<option value="KECIL">Vol Tick: Kecil</option>
+<option value="GEDE">Vol Tick: Gede / Naik</option>
+</select>
+<br>
+<button onclick="cekStrong()">CEK SINYAL STRONG</button>
+</div>
+
+<div class="box" id="hasil" style="text-align:left; font-size:16px; line-height:1.6;">
+Hasil bakal muncul di sini bro...
+</div>
+
 <script>
-new TradingView.widget({"width":"100%","height":420,"symbol":"OANDA:XAUUSD","interval":"5","timezone":"Asia/Jakarta","theme":"dark","style":"1","locale":"id","container_id":"tv_gold"});
-</script>
-</div>
-<div class="box" style="border-color:#00ff88">
-<h3>⏰ AI JAM STRONG + ENTRY / SL / TP</h3>
-<p style="font-size:12px;color:#aaa">Liat harga di chart atas, ketik di sini:</p>
-<input id="hargaNow" type="number" value="3606.2">
-<button onclick="analisaJam()" style="margin-top:10px">🔄 HITUNG ENTRY / SL / TP</button>
-<p id="jamStrongText" style="font-size:14px"></p>
-<div id="jamTable"></div>
-</div>
-<div class="box" style="text-align:left;font-size:13px">
-<b>RULE V5 WAJIB:</b><br>
-1. Pemanasan: Candle sentuh Bollinger lalu balik ke dalam<br>
-2. Sinyal Kedua: Balik ke AVG + Hammer / Shooting Star<br>
-3. SL $4, TP $6. Cuma Pemanasan = JANGAN ENTRY!
-</div>
-<script>
-function analisaJam(){
-  let harga = parseFloat(document.getElementById('hargaNow').value);
-  if(!harga || harga < 1000) harga = 3606.2;
-  function hitung(arah){
-    if(arah=="BUY") return {entry:harga.toFixed(1), sl:(harga-4).toFixed(1), tp:(harga+6).toFixed(1)};
-    if(arah=="SELL") return {entry:harga.toFixed(1), sl:(harga+4).toFixed(1), tp:(harga-6).toFixed(1)};
-    return {entry:"WAIT", sl:"-", tp:"-"};
+function cekStrong(){
+  let harga = parseFloat(document.getElementById("harga").value);
+  let candle = document.getElementById("candle").value;
+  let vol = document.getElementById("vol").value;
+  let alertBox = document.getElementById("alert-box");
+  let hasil = document.getElementById("hasil");
+
+  if(!harga){ alert("Masukkin harga dulu bro!"); return; }
+
+  // SETTING STRONG DARI CHART LU
+  let LSMA = 3620;
+  let RES = 3689.865;
+  let SUP = 3576.405;
+  let jarakLSMA = Math.abs(harga - LSMA);
+
+  let status = "PEMANASAN AJE - JANGAN ENTRY";
+  let arah = "WAIT";
+  let entry = "-", sl = "-", tp = "-";
+  let alasan = "";
+
+  // RULE STRONG: Harus Deket LSMA + Candle Kuat + Vol Gede
+  let deketLSMA = jarakLSMA <= 8;
+  let candleBuy = (candle=="HAMMER" || candle=="BULLISH ENGULFING");
+  let candleSell = (candle=="SHOOTING STAR" || candle=="BEARISH ENGULFING");
+
+  if(deketLSMA && candleBuy && vol=="GEDE" && harga >= LSMA){
+    status = "🔥 SINYAL KEDUA VALID - STRONG BUY 🔥";
+    arah = "BUY";
+    entry = harga;
+    sl = (harga - 4).toFixed(2);
+    tp = (harga + 6).toFixed(2);
+    alasan = "Harga retest LSMA + " + candle + " + Vol Gede. STRONG!";
+    alertBox.className = "green";
+    alertBox.innerHTML = "🔥 STRONG BUY! ENTRY " + entry;
+  } else if(deketLSMA && candleSell && vol=="GEDE" && harga <= LSMA){
+    status = "🔥 SINYAL KEDUA VALID - STRONG SELL 🔥";
+    arah = "SELL";
+    entry = harga;
+    sl = (harga + 4).toFixed(2);
+    tp = (harga - 6).toFixed(2);
+    alasan = "Harga retest LSMA + " + candle + " + Vol Gede. STRONG!";
+    alertBox.className = "red";
+    alertBox.innerHTML = "🔥 STRONG SELL! ENTRY " + entry;
+  } else {
+    if(harga >= RES){
+      alasan = "Harga udah di Resistance Pivot " + RES + ", JANGAN FOMO. Tunggu turun ke LSMA.";
+    } else if(harga <= SUP){
+      alasan = "Harga di Support Pivot " + SUP + ", tunggu pantulan ke LSMA.";
+    } else if(!deketLSMA){
+      alasan = "Harga " + harga + " masih jauh " + jarakLSMA.toFixed(1) + " poin dari LSMA " + LSMA + ". Belum retest.";
+    } else if(vol=="KECIL"){
+      alasan = "Udah di LSMA tapi Vol Tick KECIL, sinyal lemah. Tunggu Vol Gede.";
+    } else {
+      alasan = "Udah di LSMA tapi candle " + candle + " belum kuat. Tunggu Hammer / Engulfing.";
+    }
+    alertBox.style.background = "yellow";
+    alertBox.innerHTML = "PEMANASAN AJE - WAIT";
   }
-  const jamData = [
-    {jam:"07-10", sesi:"ASIA", arah:"WAIT", status:"PEMANASAN AJE", warna:"yellow"},
-    {jam:"10-13", sesi:"ASIA-LONDON", arah:"WAIT", status:"NETRAL", warna:"yellow"},
-    {jam:"14-17", sesi:"LONDON", arah:"BUY", status:"STRONG NAIK", warna:"#00ff88"},
-    {jam:"17-19", sesi:"LONDON-NY", arah:"WAIT", status:"MEDIUM", warna:"yellow"},
-    {jam:"19-22", sesi:"NEW YORK", arah:"SELL", status:"STRONG TURUN", warna:"red"},
-    {jam:"22-00", sesi:"NY LANJUT", arah:"WAIT", status:"NETRAL", warna:"yellow"},
-    {jam:"00-02", sesi:"CLOSE", arah:"WAIT", status:"REVERSAL", warna:"yellow"},
-  ];
-  let html = "";
-  jamData.forEach(d=>{
-    let h = hitung(d.arah);
-    html += `<div style="background:#000;border:1px solid ${d.warna};border-radius:10px;padding:10px;margin:8px 0;text-align:left">
-    <b>${d.jam} WIB - ${d.sesi}</b><br>
-    <span style="color:${d.warna};font-weight:bold;font-size:13px">${d.arah} | ${d.status}</span>
-    <div style="display:flex;justify-content:space-between;margin-top:8px;text-align:center;border-top:1px solid #333;padding-top:8px">
-    <div>ENTRY<br><b style="color:#fff">$${h.entry}</b></div>
-    <div>SL<br><b style="color:red">$${h.sl}</b></div>
-    <div>TP<br><b style="color:#00ff88">$${h.tp}</b></div>
-    </div></div>`;
-  });
-  html += `<p style="font-size:11px;color:#aaa">Harga acuan Chart OANDA: $${harga.toFixed(2)} | SL $4 | TP $6</p>`;
-  document.getElementById('jamTable').innerHTML = html;
-  let jamNow = new Date().getHours();
-  let pesan = "";
-  if(jamNow>=14 && jamNow<17){ let h=hitung("BUY"); pesan=`🔥 SEKARANG LONDON! BUY $${h.entry} | SL $${h.sl} | TP $${h.tp}`; }
-  else if(jamNow>=19 && jamNow<22){ let h=hitung("SELL"); pesan=`🔥 SEKARANG NEW YORK! SELL $${h.entry} | SL $${h.sl} | TP $${h.tp}`; }
-  else if(jamNow>=7 && jamNow<10) pesan=`⚠️ SEKARANG ASIA (07-10). PEMANASAN AJE. WAIT!`;
-  else pesan=`Sekarang jam ${jamNow}:00 WIB. Cari jam STRONG.`;
-  document.getElementById('jamStrongText').innerHTML = `<b style="color:gold">${pesan}</b>`;
+
+  hasil.innerHTML = "<b>HARGA:</b> $" + harga + "<br><b>LSMA:</b> $" + LSMA + " (Jarak: " + jarakLSMA.toFixed(1) + ")<br><b>CANDLE:</b> " + candle + "<br><b>VOL:</b> " + vol + "<br><b>STATUS:</b> " + status + "<br><b>ARAH:</b> " + arah + "<br><b>ENTRY:</b> $" + entry + "<br><b>SL:</b> $" + sl + "<br><b>TP:</b> $" + tp + "<br><b>ALASAN:</b> " + alasan + "<br><b>PIVOT:</b> Res " + RES + " / Sup " + SUP;
+
+  if(status.includes("VALID")){
+    alert("🔥🔥 GARI 80 STRONG - " + arah + " ENTRY " + entry + " SL " + sl + " TP " + tp + " 🔥🔥");
+  }
 }
-analisaJam();
 </script>
 </body>
   </html>
