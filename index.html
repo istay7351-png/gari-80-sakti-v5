@@ -1,23 +1,49 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GARI 80 SAKTI V5</title>
+<style>
+body{background:#000;color:#fff;font-family:Arial;padding:12px;text-align:center;margin:0}
+.box{background:#111;border:2px solid gold;border-radius:15px;padding:14px;margin:10px auto;max-width:750px}
+button{background:gold;color:#000;padding:12px;border:none;border-radius:10px;font-weight:bold;width:100%;font-size:15px}
+input{width:100%;padding:12px;border-radius:10px;border:1px solid gold;background:#111;color:#fff;text-align:center;font-size:16px;font-weight:bold;box-sizing:border-box}
+</style>
+</head>
+<body>
+<h2>🥇 GARI 80 SAKTI V5</h2>
+<p>Bollinger + AVG | XAUUSD M5 | JAM STRONG</p>
+
+<div class="box">
+<h3>📈 CHART OANDA - XAUUSD M5</h3>
+<div id="tv_gold" style="height:420px;width:100%"></div>
+<script src="https://s3.tradingview.com/tv.js"></script>
 <script>
-let hargaRealtime = 0;
-async function fetchHarga(){
-  try{
-    const res = await fetch('https://data-asg.goldprice.org/db_XAUUSD.json');
-    const data = await res.json();
-    hargaRealtime = data.items[0].curr;
-    document.getElementById('hargaLive').innerText = '$' + hargaRealtime.toFixed(2) + ' (Referensi Spot)';
-    document.getElementById('hargaStatus').innerText = '● LIVE - ' + new Date().toLocaleTimeString('id-ID') + ' | ENTRY WAJIB PAKE HARGA CHART OANDA DI ATAS!';
-    document.getElementById('hargaStatus').style.color = '#00ff88';
-  }catch(e){
-    document.getElementById('hargaStatus').innerText = '● OFFLINE - Pake harga chart atas';
-  }
-  analisaJam();
-}
+new TradingView.widget({"width":"100%","height":420,"symbol":"OANDA:XAUUSD","interval":"5","timezone":"Asia/Jakarta","theme":"dark","style":"1","locale":"id","container_id":"tv_gold"});
+</script>
+</div>
+
+<div class="box" style="border-color:#00ff88">
+<h3>⏰ AI JAM STRONG + ENTRY / SL / TP</h3>
+<p style="font-size:12px;color:#aaa">Liat harga di chart atas, ketik di sini:</p>
+<input id="hargaNow" type="number" value="3602.5">
+<button onclick="analisaJam()" style="margin-top:10px">🔄 HITUNG ENTRY / SL / TP</button>
+<p id="jamStrongText" style="font-size:14px"></p>
+<div id="jamTable"></div>
+</div>
+
+<div class="box" style="text-align:left;font-size:13px">
+<b>RULE V5 WAJIB:</b><br>
+1. Pemanasan: Candle sentuh Bollinger lalu balik ke dalam<br>
+2. Sinyal Kedua: Balik ke AVG + Hammer / Shooting Star<br>
+3. SL $4, TP $6. Cuma Pemanasan = JANGAN ENTRY!
+</div>
+
+<script>
 function analisaJam(){
-  // HARGA PATOKAN = APA YANG LU KETIK (DARI CHART OANDA), BUKAN DARI API!
   let harga = parseFloat(document.getElementById('hargaNow').value);
   if(!harga || harga < 1000) harga = 3602.5;
-  let today = new Date();
   function hitung(arah){
     if(arah=="BUY") return {entry:harga.toFixed(1), sl:(harga-4).toFixed(1), tp:(harga+6).toFixed(1)};
     if(arah=="SELL") return {entry:harga.toFixed(1), sl:(harga+4).toFixed(1), tp:(harga-6).toFixed(1)};
@@ -32,21 +58,20 @@ function analisaJam(){
     {jam:"22-00", sesi:"NY LANJUT", arah:"WAIT", status:"NETRAL", warna:"yellow"},
     {jam:"00-02", sesi:"CLOSE", arah:"WAIT", status:"REVERSAL", warna:"yellow"},
   ];
-  // GANTI TABEL JADI KARTU BIAR GA KEPOTONG DI HP
   let html = "";
   jamData.forEach(d=>{
     let h = hitung(d.arah);
     html += `<div style="background:#000;border:1px solid ${d.warna};border-radius:10px;padding:10px;margin:8px 0;text-align:left">
-    <b style="color:#fff">${d.jam} WIB - ${d.sesi}</b> <span style="color:${d.warna};float:right;font-weight:bold">${d.arah} | ${d.status}</span><br>
+    <b>${d.jam} WIB - ${d.sesi}</b> <span style="color:${d.warna};float:right;font-weight:bold">${d.arah} | ${d.status}</span><br>
     <div style="display:flex;justify-content:space-between;margin-top:8px;text-align:center">
     <div>ENTRY<br><b style="color:#fff">$${h.entry}</b></div>
     <div>SL<br><b style="color:red">$${h.sl}</b></div>
     <div>TP<br><b style="color:#00ff88">$${h.tp}</b></div>
     </div></div>`;
   });
-  html += `<p style="font-size:11px;color:#aaa">Harga acuan dari Chart OANDA: $${harga.toFixed(2)} | SL $4 | TP $6<br>Contoh: Liat chart $3602.5, ketik 3602.5 di kotak, klik HITUNG.</p>`;
+  html += `<p style="font-size:11px;color:#aaa">Harga acuan Chart OANDA: $${harga.toFixed(2)} | SL $4 | TP $6</p>`;
   document.getElementById('jamTable').innerHTML = html;
-  let jamNow = today.getHours();
+  let jamNow = new Date().getHours();
   let pesan = "";
   if(jamNow>=14 && jamNow<17){ let h=hitung("BUY"); pesan=`🔥 SEKARANG LONDON! BUY $${h.entry} | SL $${h.sl} | TP $${h.tp}`; }
   else if(jamNow>=19 && jamNow<22){ let h=hitung("SELL"); pesan=`🔥 SEKARANG NEW YORK! SELL $${h.entry} | SL $${h.sl} | TP $${h.tp}`; }
@@ -54,6 +79,7 @@ function analisaJam(){
   else pesan=`Sekarang jam ${jamNow}:00 WIB. Cari jam STRONG.`;
   document.getElementById('jamStrongText').innerHTML = `<b style="color:gold">${pesan}</b>`;
 }
-fetchHarga();
-setInterval(fetchHarga, 15000);
-                            </script>
+analisaJam();
+</script>
+</body>
+  </html>
