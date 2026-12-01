@@ -14,7 +14,6 @@ input{width:100%;padding:12px;border-radius:10px;border:1px solid gold;backgroun
 <body>
 <h2>🥇 GARI 80 SAKTI V5</h2>
 <p>Bollinger + AVG | XAUUSD M5 | JAM STRONG</p>
-
 <div class="box">
 <h3>📈 CHART OANDA - XAUUSD M5</h3>
 <div id="tv_gold" style="height:420px;width:100%"></div>
@@ -23,27 +22,24 @@ input{width:100%;padding:12px;border-radius:10px;border:1px solid gold;backgroun
 new TradingView.widget({"width":"100%","height":420,"symbol":"OANDA:XAUUSD","interval":"5","timezone":"Asia/Jakarta","theme":"dark","style":"1","locale":"id","container_id":"tv_gold"});
 </script>
 </div>
-
 <div class="box" style="border-color:#00ff88">
 <h3>⏰ AI JAM STRONG + ENTRY / SL / TP</h3>
 <p style="font-size:12px;color:#aaa">Liat harga di chart atas, ketik di sini:</p>
-<input id="hargaNow" type="number" value="3602.5">
+<input id="hargaNow" type="number" value="3606.2">
 <button onclick="analisaJam()" style="margin-top:10px">🔄 HITUNG ENTRY / SL / TP</button>
 <p id="jamStrongText" style="font-size:14px"></p>
 <div id="jamTable"></div>
 </div>
-
 <div class="box" style="text-align:left;font-size:13px">
 <b>RULE V5 WAJIB:</b><br>
 1. Pemanasan: Candle sentuh Bollinger lalu balik ke dalam<br>
 2. Sinyal Kedua: Balik ke AVG + Hammer / Shooting Star<br>
 3. SL $4, TP $6. Cuma Pemanasan = JANGAN ENTRY!
 </div>
-
 <script>
 function analisaJam(){
   let harga = parseFloat(document.getElementById('hargaNow').value);
-  if(!harga || harga < 1000) harga = 3602.5;
+  if(!harga || harga < 1000) harga = 3606.2;
   function hitung(arah){
     if(arah=="BUY") return {entry:harga.toFixed(1), sl:(harga-4).toFixed(1), tp:(harga+6).toFixed(1)};
     if(arah=="SELL") return {entry:harga.toFixed(1), sl:(harga+4).toFixed(1), tp:(harga-6).toFixed(1)};
@@ -52,9 +48,9 @@ function analisaJam(){
   const jamData = [
     {jam:"07-10", sesi:"ASIA", arah:"WAIT", status:"PEMANASAN AJE", warna:"yellow"},
     {jam:"10-13", sesi:"ASIA-LONDON", arah:"WAIT", status:"NETRAL", warna:"yellow"},
-    {jam:"14-17", sesi:"LONDON 🔥", arah:"BUY", status:"STRONG NAIK", warna:"#00ff88"},
+    {jam:"14-17", sesi:"LONDON", arah:"BUY", status:"STRONG NAIK", warna:"#00ff88"},
     {jam:"17-19", sesi:"LONDON-NY", arah:"WAIT", status:"MEDIUM", warna:"yellow"},
-    {jam:"19-22", sesi:"NEW YORK 🔥🔥", arah:"SELL", status:"STRONG TURUN", warna:"red"},
+    {jam:"19-22", sesi:"NEW YORK", arah:"SELL", status:"STRONG TURUN", warna:"red"},
     {jam:"22-00", sesi:"NY LANJUT", arah:"WAIT", status:"NETRAL", warna:"yellow"},
     {jam:"00-02", sesi:"CLOSE", arah:"WAIT", status:"REVERSAL", warna:"yellow"},
   ];
@@ -62,8 +58,9 @@ function analisaJam(){
   jamData.forEach(d=>{
     let h = hitung(d.arah);
     html += `<div style="background:#000;border:1px solid ${d.warna};border-radius:10px;padding:10px;margin:8px 0;text-align:left">
-    <b>${d.jam} WIB - ${d.sesi}</b> <span style="color:${d.warna};float:right;font-weight:bold">${d.arah} | ${d.status}</span><br>
-    <div style="display:flex;justify-content:space-between;margin-top:8px;text-align:center">
+    <b>${d.jam} WIB - ${d.sesi}</b><br>
+    <span style="color:${d.warna};font-weight:bold;font-size:13px">${d.arah} | ${d.status}</span>
+    <div style="display:flex;justify-content:space-between;margin-top:8px;text-align:center;border-top:1px solid #333;padding-top:8px">
     <div>ENTRY<br><b style="color:#fff">$${h.entry}</b></div>
     <div>SL<br><b style="color:red">$${h.sl}</b></div>
     <div>TP<br><b style="color:#00ff88">$${h.tp}</b></div>
