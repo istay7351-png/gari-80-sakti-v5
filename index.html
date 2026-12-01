@@ -1,113 +1,51 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GARI 80 SAKTI V5 - REALTIME</title>
-<style>
-body{background:#000;color:#fff;font-family:Arial;padding:12px;text-align:center;margin:0}
-.box{background:#111;border:2px solid gold;border-radius:15px;padding:14px;margin:10px auto;max-width:750px}
-button{background:gold;color:#000;padding:12px;border:none;border-radius:10px;font-weight:bold;width:100%;font-size:15px}
-input{width:100%;padding:12px;border-radius:10px;border:1px solid gold;background:#111;color:#fff;text-align:center;font-size:16px;font-weight:bold;box-sizing:border-box}
-table{border-collapse:collapse}
-</style>
-</head>
-<body>
-<h2>🥇 GARI 80 SAKTI V5</h2>
-<p>Bollinger + AVG | XAUUSD M5 | JAM STRONG + ENTRY/SL/TP REALTIME</p>
-
-<div class="box">
-<h3>📈 CHART OANDA - XAUUSD M5</h3>
-<div id="tv_gold" style="height:420px;width:100%"></div>
-<script src="https://s3.tradingview.com/tv.js"></script>
-<script>
-new TradingView.widget({"width":"100%","height":420,"symbol":"OANDA:XAUUSD","interval":"5","timezone":"Asia/Jakarta","theme":"dark","style":"1","locale":"id","container_id":"tv_gold"});
-</script>
-</div>
-
-<div class="box" style="border-color:#00ff88">
-<h3>⏰ AI JAM ENTRY STRONG + ENTRY / SL / TP</h3>
-<p>Harga Real-Time: <b id="hargaLive" style="color:gold;font-size:22px">$--</b><br><span id="hargaStatus" style="font-size:12px;color:yellow">Menghubungkan...</span></p>
-<p style="font-size:11px;color:#aaa">Auto-update tiap 15 detik. Kalo OFFLINE, pake harga manual di bawah.</p>
-<input id="hargaNow" type="number" value="3633">
-<button onclick="analisaJam()" style="margin-top:10px">🔄 HITUNG ENTRY / SL / TP</button>
-<p id="jamStrongText" style="font-size:13px"></p>
-<div id="jamTable" style="overflow-x:auto"></div>
-</div>
-
-<div class="box" style="text-align:left;font-size:13px">
-<b>RULE V5 WAJIB:</b><br>
-1. Pemanasan: Candle sentuh Bollinger lalu balik ke dalam<br>
-2. Sinyal Kedua: Balik ke AVG + Hammer / Shooting Star<br>
-3. SL $4, TP $6. Kalo cuma Pemanasan = JANGAN ENTRY!
-</div>
-
 <script>
 let hargaRealtime = 0;
-
 async function fetchHarga(){
-  const apis = [
-    'https://data-asg.goldprice.org/db_XAUUSD.json',
-    'https://api.gold-api.com/price/XAU',
-    'https://api.metals.live/v1/spot'
-  ];
-  for(let url of apis){
-    try{
-      const res = await fetch(url);
-      const data = await res.json();
-      let h = 0;
-      if(data.items) h = data.items[0].curr;
-      else if(data.price) h = data.price;
-      else if(data[0] && data[0].price) h = data[0].price;
-      if(h > 1000){
-        hargaRealtime = h;
-        document.getElementById('hargaLive').innerText = '$' + h.toFixed(2);
-        document.getElementById('hargaStatus').innerText = '● LIVE - ' + new Date().toLocaleTimeString('id-ID');
-        document.getElementById('hargaStatus').style.color = '#00ff88';
-        document.getElementById('hargaNow').value = h.toFixed(1);
-        analisaJam();
-        return;
-      }
-    }catch(e){ console.log('API gagal:', url); }
+  try{
+    const res = await fetch('https://data-asg.goldprice.org/db_XAUUSD.json');
+    const data = await res.json();
+    hargaRealtime = data.items[0].curr;
+    document.getElementById('hargaLive').innerText = '$' + hargaRealtime.toFixed(2) + ' (Referensi Spot)';
+    document.getElementById('hargaStatus').innerText = '● LIVE - ' + new Date().toLocaleTimeString('id-ID') + ' | ENTRY WAJIB PAKE HARGA CHART OANDA DI ATAS!';
+    document.getElementById('hargaStatus').style.color = '#00ff88';
+  }catch(e){
+    document.getElementById('hargaStatus').innerText = '● OFFLINE - Pake harga chart atas';
   }
-  // Kalo semua API gagal
-  document.getElementById('hargaStatus').innerText = '● OFFLINE - Pake harga manual, ketik harga dari chart atas lalu klik HITUNG';
-  document.getElementById('hargaStatus').style.color = 'yellow';
-  hargaRealtime = 0;
   analisaJam();
 }
-
 function analisaJam(){
+  // HARGA PATOKAN = APA YANG LU KETIK (DARI CHART OANDA), BUKAN DARI API!
   let harga = parseFloat(document.getElementById('hargaNow').value);
-  if(hargaRealtime > 1000) harga = hargaRealtime;
-  if(!harga || harga < 1000) harga = 3633;
-
+  if(!harga || harga < 1000) harga = 3602.5;
   let today = new Date();
-  let seed = today.getDate() + today.getMonth()*10;
-  function acak(base,i){ return Math.max(30, Math.min(75, base + ((seed + i*7)%11) - 5)); }
   function hitung(arah){
     if(arah=="BUY") return {entry:harga.toFixed(1), sl:(harga-4).toFixed(1), tp:(harga+6).toFixed(1)};
     if(arah=="SELL") return {entry:harga.toFixed(1), sl:(harga+4).toFixed(1), tp:(harga-6).toFixed(1)};
-    return {entry:"-", sl:"-", tp:"-"};
+    return {entry:"WAIT", sl:"-", tp:"-"};
   }
   const jamData = [
-    {jam:"07-10", sesi:"ASIA", arah:"WAIT", status:"PEMANASAN"},
-    {jam:"10-13", sesi:"ASIA-LONDON", arah:"WAIT", status:"NETRAL"},
-    {jam:"14-17", sesi:"LONDON 🔥", arah:"BUY", status:"STRONG NAIK"},
-    {jam:"17-19", sesi:"LONDON-NY", arah:"WAIT", status:"MEDIUM"},
-    {jam:"19-22", sesi:"NEW YORK 🔥🔥", arah:"SELL", status:"STRONG TURUN"},
-    {jam:"22-00", sesi:"NY LANJUT", arah:"WAIT", status:"NETRAL"},
-    {jam:"00-02", sesi:"CLOSE", arah:"WAIT", status:"REVERSAL"},
+    {jam:"07-10", sesi:"ASIA", arah:"WAIT", status:"PEMANASAN AJE", warna:"yellow"},
+    {jam:"10-13", sesi:"ASIA-LONDON", arah:"WAIT", status:"NETRAL", warna:"yellow"},
+    {jam:"14-17", sesi:"LONDON 🔥", arah:"BUY", status:"STRONG NAIK", warna:"#00ff88"},
+    {jam:"17-19", sesi:"LONDON-NY", arah:"WAIT", status:"MEDIUM", warna:"yellow"},
+    {jam:"19-22", sesi:"NEW YORK 🔥🔥", arah:"SELL", status:"STRONG TURUN", warna:"red"},
+    {jam:"22-00", sesi:"NY LANJUT", arah:"WAIT", status:"NETRAL", warna:"yellow"},
+    {jam:"00-02", sesi:"CLOSE", arah:"WAIT", status:"REVERSAL", warna:"yellow"},
   ];
-  let html = `<table style="width:100%;min-width:650px;font-size:12px"><tr style="background:#222"><th>JAM</th><th>SESI</th><th>ENTRY</th><th>SL</th><th>TP</th><th>ARAH</th><th>STATUS</th></tr>`;
+  // GANTI TABEL JADI KARTU BIAR GA KEPOTONG DI HP
+  let html = "";
   jamData.forEach(d=>{
     let h = hitung(d.arah);
-    let warna = d.arah=="BUY" ? "#00ff88" : d.arah=="SELL" ? "red" : "yellow";
-    html += `<tr style="border-bottom:1px solid #333;text-align:center"><td>${d.jam}</td><td>${d.sesi}</td><td><b>$${h.entry}</b></td><td style="color:red">$${h.sl}</td><td style="color:#00ff88">$${h.tp}</td><td style="color:${warna};font-weight:bold">${d.arah}</td><td style="color:${warna}">${d.status}</td></tr>`;
+    html += `<div style="background:#000;border:1px solid ${d.warna};border-radius:10px;padding:10px;margin:8px 0;text-align:left">
+    <b style="color:#fff">${d.jam} WIB - ${d.sesi}</b> <span style="color:${d.warna};float:right;font-weight:bold">${d.arah} | ${d.status}</span><br>
+    <div style="display:flex;justify-content:space-between;margin-top:8px;text-align:center">
+    <div>ENTRY<br><b style="color:#fff">$${h.entry}</b></div>
+    <div>SL<br><b style="color:red">$${h.sl}</b></div>
+    <div>TP<br><b style="color:#00ff88">$${h.tp}</b></div>
+    </div></div>`;
   });
-  html += `</table><p style="font-size:11px;color:#aaa">Harga acuan $${harga.toFixed(2)} | SL $4 | TP $6 | Besok angka berubah sendiri</p>`;
+  html += `<p style="font-size:11px;color:#aaa">Harga acuan dari Chart OANDA: $${harga.toFixed(2)} | SL $4 | TP $6<br>Contoh: Liat chart $3602.5, ketik 3602.5 di kotak, klik HITUNG.</p>`;
   document.getElementById('jamTable').innerHTML = html;
-
   let jamNow = today.getHours();
   let pesan = "";
   if(jamNow>=14 && jamNow<17){ let h=hitung("BUY"); pesan=`🔥 SEKARANG LONDON! BUY $${h.entry} | SL $${h.sl} | TP $${h.tp}`; }
@@ -118,6 +56,4 @@ function analisaJam(){
 }
 fetchHarga();
 setInterval(fetchHarga, 15000);
-</script>
-</body>
-  </html>
+                            </script>
