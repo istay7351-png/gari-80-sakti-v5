@@ -3,34 +3,35 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GARI 80 SAKTI V5 - PAXG</title>
+<title>GARI 80 SAKTI V6 - PAXG AUTO</title>
 <style>body{background:#000;color:#fff;font-family:Arial;padding:8px}h1{color:#FFD700;font-size:18px;text-align:center}.box{background:#1a1a1a;padding:10px;border-radius:10px;margin:8px 0}input,select{width:100%;padding:10px;margin:5px 0;background:#222;color:#fff;border:1px solid #444;border-radius:8px}button{width:100%;padding:12px;background:#FFD700;color:#000;font-weight:bold;border:none;border-radius:10px}#hasil{padding:12px;background:#222;border-radius:10px;text-align:center;font-weight:bold;margin-top:8px}.big{font-size:28px;color:#FFD700;font-weight:bold;text-align:center}.auto{color:#00ff00;font-weight:bold}</style>
 </head>
 <body>
-<h1>🔥 GARI 80 SAKTI V5 - SL 1$ TP 8$ 🔥</h1>
+<h1>🔥 GARI 80 SAKTI V6 - PAXG AUTO 🔥</h1>
 <div style="border:2px solid #FFD700;border-radius:10px;overflow:hidden">
-<div style="background:#111;padding:6px">📈 BINANCE FREE - PAXGUSDT M5 - LSMA + PIVOT - EMAS REALTIME</div>
+<div style="background:#111;padding:6px">📈 BINANCE FREE - PAXGUSDT M5 - LSMA + PIVOT - AUTO CANDLE</div>
 <div id="tradingview_chart" style="height:260px"></div>
 <script src="https://s3.tradingview.com/tv.js"></script>
 <script>new TradingView.widget({width:"100%",height:260,symbol:"BINANCE:PAXGUSDT",interval:"5",timezone:"Asia/Jakarta",theme:"dark",style:"1",locale:"id",hide_top_toolbar:false,hide_side_toolbar:true,studies:["LSMA@tv-basicstudies","PivotPointsStandard@tv-basicstudies"],container_id:"tradingview_chart"});</script>
 </div>
 <div class="box">
-<div style="font-size:12px;color:#aaa;text-align:center">HARGA PAXG / EMAS LIVE <span class="auto">BINANCE FREE</span></div>
+<div style="font-size:12px;color:#aaa;text-align:center">HARGA PAXG / EMAS LIVE <span class="auto">BINANCE FREE - OTOMATIS</span></div>
 <div class="big" id="hargaLive">---</div>
 <div style="text-align:center">LSMA <span class="auto">M5 - 30 CANDLE</span>: <b id="lsmaAuto" style="color:#FFD700">Menghitung...</b></div>
 <div style="text-align:center;font-size:13px">Jarak: <b id="jarak">-</b> | <span id="statusLSMA">Menunggu...</span></div>
+<div style="text-align:center;font-size:13px">Candle M5 Auto: <b id="candleAuto" style="color:#FFD700">-</b> | Volume: <b id="volAuto">-</b></div>
 <div style="text-align:center;font-size:11px;color:#888" id="jam">Mengambil harga Binance...</div>
 </div>
-<div class="box" id="arahBox" style="text-align:center">DI ATAS GARIS BIRU = SIAP BUY | DI BAWAH = SIAP SELL | SL 1$ TP 8$ = 1:8</div>
+<div class="box" id="arahBox" style="text-align:center">Menunggu...</div>
 <div class="box">
 HARGA SEKARANG <input id="harga" type="number" value="3664">
 TIPE CANDLE M5 <select id="candle"><option>Biasa</option><option>Hammer</option><option>Engulfing</option><option>Shooting Star</option><option>Bearish Engulfing</option></select>
 VOLUME <select id="vol"><option>Kecil</option><option>Gede</option></select>
 <button onclick="cek()">CEK SINYAL STRONG</button>
-<div id="hasil">Klik CEK</div>
+<div id="hasil">Otomatis jalan - tunggu sinyal</div>
 </div>
 <script>
-let lsmaOtomatis=3645;
+let lsmaOtomatis=3664;
 async function ambilHarga(){
 try{
 let r1=await fetch('https://data-api.binance.vision/api/v3/ticker/price?symbol=PAXGUSDT');
@@ -49,23 +50,26 @@ let diAtas=h>lsmaOtomatis;
 document.getElementById('statusLSMA').innerText=j>5?"⚠️ KEJAUHAN - TUNGGU BALIK KE GARIS":(diAtas?"✅ DI ATAS GARIS - SIAP BUY":"✅ DI BAWAH GARIS - SIAP SELL");
 document.getElementById('statusLSMA').style.color=j>5?"orange":"#00ff00";
 document.getElementById('arahBox').innerHTML=diAtas?"🟢 DI ATAS GARIS = CARI BUY AJA | Tunggu balik ke garis + Hammer/Engulfing":"🔴 DI BAWAH GARIS = CARI SELL AJA | Tunggu balik ke garis + Shooting Star/Bearish Engulfing";
-}catch(e){document.getElementById('jam').innerText='Binance lagi loading...';}
-}
-function cek(){
-let h=parseFloat(document.getElementById('harga').value);
-let c=document.getElementById('candle').value;let v=document.getElementById('vol').value;let o=document.getElementById('hasil');
-let j=Math.abs(h-lsmaOtomatis);let diAtas=h>lsmaOtomatis;
-if(j>5){o.style.background="#333";o.innerHTML="PEMANASAN AJE - Kejauhan, Jarak "+j.toFixed(2)+" | Tunggu balik ke "+lsmaOtomatis.toFixed(2);return;}
-if(c=="Biasa"||v=="Kecil"){o.innerHTML="TUNGGU KONFIRMASI - Candle/Vol belum kuat";return;}
-if(diAtas){
-if(c=="Hammer"||c=="Engulfing"){o.style.background="green";o.innerHTML="STRONG BUY PAXG "+h.toLocaleString()+" | LSMA "+lsmaOtomatis.toFixed(2)+" | SL "+(h-1).toLocaleString()+" | TP "+(h+8).toLocaleString()+" | 1:8";return;}
-else{o.innerHTML="DI ATAS = CARI BUY, candle lu "+c+" itu buat SELL, ganti ke Hammer/Engulfing";return;}
-}else{
-if(c=="Shooting Star"||c=="Bearish Engulfing"){o.style.background="red";o.innerHTML="STRONG SELL PAXG "+h.toLocaleString()+" | LSMA "+lsmaOtomatis.toFixed(2)+" | SL "+(h+1).toLocaleString()+" | TP "+(h-8).toLocaleString()+" | 1:8";return;}
-else{o.innerHTML="DI BAWAH = CARI SELL, candle lu "+c+" itu buat BUY, ganti ke Shooting Star/Bearish Engulfing";return;}
-}
-}
-setInterval(ambilHarga,10000);ambilHarga();
-</script>
-</body>
-  </html>
+// AUTO DETEKSI CANDLE TERAKHIR
+let last=klines[klines.length-2]; // candle yang udah close
+let prev=klines[klines.length-3];
+let o=parseFloat(last[1]),hi=parseFloat(last[2]),lo=parseFloat(last[3]),cl=parseFloat(last[4]),vol=parseFloat(last[5]);
+let po=parseFloat(prev[1]),pc=parseFloat(prev[4]);
+let body=Math.abs(cl-o);let upWick=hi-Math.max(o,cl);let lowWick=Math.min(o,cl)-lo;let range=hi-lo;
+let tipe="Biasa";
+if(lowWick>body*2 && lowWick>range*0.6) tipe="Hammer";
+else if(upWick>body*2 && upWick>range*0.6) tipe="Shooting Star";
+else if(cl>o && cl>po && o<pc && cl>pc) tipe="Engulfing";
+else if(cl<o && cl<po && o>pc && cl<pc) tipe="Bearish Engulfing";
+let vols=klines.slice(0,29).map(k=>parseFloat(k[5]));let avgVol=vols.reduce((a,b)=>a+b,0)/vols.length;
+let volTipe=vol>avgVol?"Gede":"Kecil";
+document.getElementById('candleAuto').innerText=tipe;
+document.getElementById('volAuto').innerText=volTipe;
+document.getElementById('candle').value=tipe;
+document.getElementById('vol').value=volTipe;
+// AUTO CEK SINYAL
+if(j<=5 && volTipe=="Gede"){
+if(diAtas && (tipe=="Hammer"||tipe=="Engulfing")){let oo=document.getElementById('hasil');oo.style.background="green";oo.innerHTML="🔥 AUTO STRONG BUY PAXG "+h.toLocaleString()+" | LSMA "+lsmaOtomatis.toFixed(2)+" | SL "+(h-1).toLocaleString()+" | TP "+(h+8).toLocaleString()+" | 1:8";}
+else if(!diAtas && (tipe=="Shooting Star"||tipe=="Bearish Engulfing")){let oo=document.getElementById('hasil');oo.style.background="red";oo.innerHTML="🔥 AUTO STRONG SELL PAXG "+h.toLocaleString()+" | LSMA "+lsmaOtomatis.toFixed(2)+" | SL "+(h+1).toLocaleString()+" | TP "+(h-8).toLocaleString()+" | 1:8";}
+else{let oo=document.getElementById('hasil');oo.style.background="#222";oo.innerHTML="OTOMATIS JALAN - Candle: "+tipe+" | Vol: "+volTipe+" | Tunggu Hammer/Engulfing di garis";}
+}else{let oo=document.getElementBy
