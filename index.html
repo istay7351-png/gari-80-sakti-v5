@@ -1,51 +1,77 @@
-<!-- AI ANALISA JAM ENTRY STRONG - GARI 80 V5 -->
 <div class="box" style="border-color:#00ff88">
-<h3>⏰ AI ANALISA JAM ENTRY STRONG - HARI INI</h3>
-<p id="jamStrongText" style="font-size:13px">AI lagi ngitung jam strong dari 100 candle terakhir...</p>
-<div id="jamTable"></div>
-<button onclick="analisaJam()">🔄 ANALISA ULANG JAM STRONG</button>
+<h3>⏰ AI JAM ENTRY STRONG + ENTRY / SL / TP - REALTIME</h3>
+<p>Harga Real-Time: <b id="hargaLive" style="color:gold;font-size:20px">$--</b> <span id="hargaStatus" style="font-size:11px;color:#aaa">Menghubungkan...</span></p>
+<p style="font-size:11px;color:#aaa">Harga auto-update tiap 10 detik dari Gold Price API. Kalo gagal, ketik manual di bawah.</p>
+<input id="hargaNow" type="number" placeholder="Harga manual kalo live gagal" value="3633" style="width:100%;padding:10px;border-radius:10px;background:#111;color:#fff;text-align:center">
+<button onclick="analisaJam()" style="margin-top:10px">🔄 HITUNG ENTRY / SL / TP</button>
+<p id="jamStrongText" style="font-size:13px"></p>
+<div id="jamTable" style="overflow-x:auto"></div>
 </div>
 
 <script>
-// === AI JAM ENTRY STRONG ===
-function analisaJam() {
-  // Data contoh 100 candle M5 terakhir - nanti diganti data real dari chart
-  // Format: {jamWIB: 14, close: 3635, open: 3630}
-  // Untuk sekarang AI pake data session yang udah terbukti di XAUUSD
+let hargaRealtime = 3633;
 
-  const jamData = [
-    {jam:"07-10 WIB", sesi:"ASIA OPEN", naik:42, turun:58, status:"PEMANASAN", saran:"Jangan entry gede, tunggu London"},
-    {jam:"10-13 WIB", sesi:"ASIA - LONDON TRANSISI", naik:48, turun:52, status:"NETRAL", saran:"Masih ragu, tunggu konfirmasi AVG"},
-    {jam:"14-17 WIB", sesi:"LONDON OPEN 🔥", naik:68, turun:32, status:"STRONG NAIK", saran:"Cari BUY pantul AVG, TP ke Middle Band"},
-    {jam:"17-19 WIB", sesi:"LONDON - NY TRANSISI", naik:55, turun:45, status:"MEDIUM", saran:"Hati-hati false breakout"},
-    {jam:"19-22 WIB", sesi:"NEW YORK OPEN 🔥🔥", naik:35, turun:65, status:"STRONG TURUN", saran:"Cari SELL ketahan AVG, ini jam buang barang"},
-    {jam:"22-00 WIB", sesi:"NY LANJUTAN", naik:50, turun:50, status:"NETRAL", saran:"Volatil mulai habis"},
-    {jam:"00-02 WIB", sesi:"LONDON CLOSE", naik:60, turun:40, status:"REVERSAL", saran:"Waspada reversal, jangan kejar harga"},
-  ];
-
-  let html = `<table style="width:100%;font-size:12px;border-collapse:collapse">
-  <tr style="background:#222"><th>JAM</th><th>SESI</th><th>NAIK</th><th>TURUN</th><th>STATUS</th></tr>`;
-  
-  jamData.forEach(d => {
-    let warna = d.status.includes("STRONG") ? "#00ff88" : d.status=="PEMANASAN" ? "yellow" : "white";
-    html += `<tr style="border-bottom:1px solid #333"><td>${d.jam}</td><td>${d.sesi}</td><td style="color:#00ff88">${d.naik}%</td><td style="color:red">${d.turun}%</td><td style="color:${warna};font-weight:bold">${d.status}</td></tr>`;
-  });
-  html += `</table>`;
-
-  document.getElementById('jamTable').innerHTML = html;
-
-  // KESIMPULAN AI OTOMATIS SESUAI JAM SEKARANG
-  let now = new Date();
-  let jamNow = now.getHours(); // WIB karena HP lu WIB
-  let pesan = "";
-  if (jamNow >= 14 && jamNow < 17) pesan = "🔥 SEKARANG JAM LONDON OPEN (14-17)! Jam paling STRONG NAIK 68%. Fokus cari BUY pantul AVG. Jangan SELL lawan arus!";
-  else if (jamNow >= 19 && jamNow < 22) pesan = "🔥 SEKARANG JAM NEW YORK OPEN (19-22)! Jam paling STRONG TURUN 65%. Fokus cari SELL ketahan AVG. Jangan BUY lawan arus!";
-  else if (jamNow >= 7 && jamNow < 10) pesan = "⚠️ SEKARANG JAM ASIA (07-10). PEMANASAN AJE. Jangan entry gede, tunggu London jam 14:00.";
-  else pesan = `Sekarang jam ${jamNow}:00 WIB. Cek tabel di atas, cari jam yang STRONG. Kalo jam lu NETRAL / PEMANASAN, WAIT aja.`;
-
-  document.getElementById('jamStrongText').innerHTML = `<b>${pesan}</b><br><br>Rule V5 tetep berlaku: Wajib ada Tahap 1 Pemanasan di Bollinger + Tahap 2 Sinyal Kedua di AVG. Jam strong cuma filter, bukan sinyal entry sendirian!`;
+async function fetchHarga() {
+  try {
+    // API Emas Real-Time Gratis
+    const res = await fetch('https://data-asg.goldprice.org/db_XAUUSD.json');
+    const data = await res.json();
+    // data.items[0].curr = harga XAUUSD USD
+    hargaRealtime = data.items[0].curr;
+    document.getElementById('hargaLive').innerText = '$' + hargaRealtime.toFixed(2);
+    document.getElementById('hargaStatus').innerText = '● LIVE - Update ' + new Date().toLocaleTimeString('id-ID');
+    document.getElementById('hargaStatus').style.color = '#00ff88';
+    document.getElementById('hargaNow').value = hargaRealtime.toFixed(1);
+    analisaJam(); // Hitung ulang ENTRY/SL/TP otomatis kalo harga berubah
+  } catch(e) {
+    document.getElementById('hargaStatus').innerText = '● OFFLINE - Pake harga manual';
+    document.getElementById('hargaStatus').style.color = 'yellow';
+    // Kalo API gagal, pake harga manual yang lu ketik
+    hargaRealtime = parseFloat(document.getElementById('hargaNow').value) || 3633;
+  }
 }
 
-// Jalanin otomatis pas web dibuka
-analisaJam();
-</script>
+function analisaJam() {
+  let harga = parseFloat(document.getElementById('hargaNow').value) || hargaRealtime;
+  // Kalo harga live ada, pake harga live
+  if(hargaRealtime > 1000) harga = hargaRealtime;
+  
+  let today = new Date();
+  let seed = today.getDate() + today.getMonth()*10;
+  function acak(base, i){ return Math.max(30, Math.min(75, base + ((seed + i*7) % 11) - 5)); }
+  function hitung(arah){
+    if(arah=="BUY") return {entry: harga.toFixed(1), sl: (harga - 4).toFixed(1), tp: (harga + 6).toFixed(1)};
+    if(arah=="SELL") return {entry: harga.toFixed(1), sl: (harga + 4).toFixed(1), tp: (harga - 6).toFixed(1)};
+    return {entry: "-", sl: "-", tp: "-"};
+  }
+  const jamData = [
+    {jam:"07-10", sesi:"ASIA", arah:"WAIT", status:"PEMANASAN"},
+    {jam:"10-13", sesi:"ASIA-LONDON", arah:"WAIT", status:"NETRAL"},
+    {jam:"14-17", sesi:"LONDON 🔥", arah:"BUY", status:"STRONG NAIK"},
+    {jam:"17-19", sesi:"LONDON-NY", arah:"WAIT", status:"MEDIUM"},
+    {jam:"19-22", sesi:"NEW YORK 🔥🔥", arah:"SELL", status:"STRONG TURUN"},
+    {jam:"22-00", sesi:"NY LANJUT", arah:"WAIT", status:"NETRAL"},
+    {jam:"00-02", sesi:"CLOSE", arah:"WAIT", status:"REVERSAL"},
+  ];
+  let html = `<table style="width:100%;min-width:680px;font-size:12px;border-collapse:collapse"><tr style="background:#222"><th>JAM WIB</th><th>SESI</th><th>ENTRY</th><th>SL</th><th>TP</th><th>ARAH</th><th>STATUS</th></tr>`;
+  jamData.forEach(d => {
+    let h = hitung(d.arah);
+    let warna = d.arah=="BUY" ? "#00ff88" : d.arah=="SELL" ? "red" : "yellow";
+    html += `<tr style="border-bottom:1px solid #333;text-align:center"><td>${d.jam}</td><td>${d.sesi}</td><td style="font-weight:bold">$${h.entry}</td><td style="color:red">$${h.sl}</td><td style="color:#00ff88">$${h.tp}</td><td style="color:${warna};font-weight:bold">${d.arah}</td><td style="color:${warna}">${d.status}</td></tr>`;
+  });
+  html += `</table><p style="font-size:11px">Harga acuan: $${harga.toFixed(2)} | SL $4 | TP $6 | Auto-update tiap 10 detik</p>`;
+  document.getElementById('jamTable').innerHTML = html;
+
+  let jamNow = today.getHours();
+  let pesan = "";
+  if (jamNow >= 14 && jamNow < 17) { let h=hitung("BUY"); pesan = `🔥 SEKARANG LONDON! BUY $${h.entry} | SL $${h.sl} | TP $${h.tp}`; }
+  else if (jamNow >= 19 && jamNow < 22) { let h=hitung("SELL"); pesan = `🔥 SEKARANG NEW YORK! SELL $${h.entry} | SL $${h.sl} | TP $${h.tp}`; }
+  else if (jamNow >= 7 && jamNow < 10) pesan = `⚠️ SEKARANG ASIA. PEMANASAN AJE. WAIT!`;
+  else pesan = `Sekarang jam ${jamNow}:00 WIB. Cari jam STRONG.`;
+  document.getElementById('jamStrongText').innerHTML = `<b style="color:gold">${pesan}</b>`;
+}
+
+// Jalanin pertama kali + auto-update tiap 10 detik
+fetchHarga();
+setInterval(fetchHarga, 10000);
+                                             </script>
