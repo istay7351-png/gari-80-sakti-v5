@@ -1,71 +1,30 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>GARI 80 SAKTI V5 - STRONG HP</title>
-<style>
-*{box-sizing:border-box}
-body{background:#0a0a0a;color:white;font-family:Arial,sans-serif;margin:0;padding:6px}
-h1{font-size:18px;text-align:center;margin:4px 0;color:#FFD700}
-.box{background:#1a1a1a;border:1px solid #333;border-radius:10px;padding:10px;margin:6px 0}
-label{font-size:13px;color:#aaa}
-input,select{width:100%;padding:10px;margin:4px 0 8px;background:#222;color:white;border:1px solid #444;border-radius:8px;font-size:16px}
-button{width:100%;padding:13px;background:#FFD700;color:black;font-weight:bold;border:none;border-radius:10px;font-size:16px}
-#hasil{font-size:15px;font-weight:bold;text-align:center;padding:12px;border-radius:10px;margin-top:8px;background:#222}
-#chart-hp{height:200px;overflow:hidden}
-</style>
-</head>
-<body>
+function cekAuto(h, dist){
+  let out = document.getElementById('hasil');
+  let gerak = h - hargaSebelum;
+  if(dist > 20){ out.style.background="#333"; out.style.color="#fff"; out.innerHTML="PEMANASAN AJE - Harga "+h.toFixed(2)+" masih jauh dari LSMA"; return; }
 
-<h1>🔥 GARI 80 SAKTI V5 - STRONG 🔥</h1>
+  // STRONG BUY - SL 1$ TP 8$ = 1:8
+  if(dist < 5 && gerak > 0.3){
+    let entry = h;
+    let sl = (entry - 1).toFixed(2);
+    let tp = (entry + 8).toFixed(2);
+    out.style.background="#00c853"; out.style.color="#000";
+    out.innerHTML="🔥 STRONG BUY AUTO! ENTRY "+entry.toFixed(2)+" | SL "+sl+" (-1$) | TP "+tp+" (+8$) | RR 1:8 | 1x Lose = 7 Profit";
+    let u=new SpeechSynthesisUtterance("Strong Buy, Stop Loss satu dolar, Take Profit delapan dolar"); speechSynthesis.speak(u);
+    return;
+  }
 
-<!-- CHART HP PENDEK -->
-<div style="border:2px solid yellow;border-radius:10px;overflow:hidden;background:#000">
-<div style="padding:6px;background:#111;font-size:13px;font-weight:bold">📈 OANDA - XAUUSD M5 - LSMA + PIVOT</div>
-<div id="chart-hp">
-<div class="tradingview-widget-container">
-<div id="tradingview_chart"></div>
-<script src="https://s3.tradingview.com/tv.js"></script>
-<script>
-new TradingView.widget({
-"width":"100%","height":200,"symbol":"OANDA:XAUUSD","interval":"5","timezone":"Asia/Jakarta","theme":"dark","style":"1","locale":"id","enable_publishing":false,"hide_top_toolbar":true,"hide_side_toolbar":true,"save_image":false,
-"studies":["LSMA@tv-basicstudies","PivotPointsStandard@tv-basicstudies"],
-"container_id":"tradingview_chart"
-});
-</script>
-</div>
-</div>
-<p style="font-size:11px;color:#aaa;padding:4px 8px;margin:0">Biru = LSMA | Putus-putus = Pivot 3689 / 3576 / 3522</p>
-</div>
+  // STRONG SELL - SL 1$ TP 8$ = 1:8
+  if(dist < 5 && gerak < -0.3){
+    let entry = h;
+    let sl = (entry + 1).toFixed(2);
+    let tp = (entry - 8).toFixed(2);
+    out.style.background="#ff1744"; out.style.color="#fff";
+    out.innerHTML="🔥 STRONG SELL AUTO! ENTRY "+entry.toFixed(2)+" | SL "+sl+" (+1$) | TP "+tp+" (-8$) | RR 1:8 | 1x Lose = 7 Profit";
+    let u=new SpeechSynthesisUtterance("Strong Sell, Stop Loss satu dolar, Take Profit delapan dolar"); speechSynthesis.speak(u);
+    return;
+  }
 
-<div class="box" style="border-color:yellow;background:#2a2200">STANDBY - Harga: 3645.27 | LSMA: 3645.16 | Pivot: 3689 / 3576 / 3522 | Vol Tick: 2 | Sesi: LONDON | <b>ENTRY ZONE: 3620-3660</b></div>
-
-<div class="box">
-<label>HARGA SEKARANG</label>
-<input id="harga" type="number" placeholder="Contoh: 3645" value="3645">
-<label>TIPE CANDLE M5</label>
-<select id="candle"><option value="Biasa">Biasa</option><option value="Hammer">Hammer / Pin Bar</option><option value="Engulfing">Engulfing</option></select>
-<label>VOLUME</label>
-<select id="vol"><option value="Kecil">Kecil</option><option value="Gede">Gede</option></select>
-<button onclick="cek()">CEK SINYAL STRONG</button>
-<div id="hasil">Masukkan harga lalu klik CEK</div>
-</div>
-
-<script>
-function cek(){
-let h=parseFloat(document.getElementById('harga').value);
-let c=document.getElementById('candle').value;
-let v=document.getElementById('vol').value;
-let out=document.getElementById('hasil');
-if(!h){out.innerHTML="Masukkan harga dulu bro";return}
-let dist=Math.abs(h-3645.16);
-if(dist>20){out.style.background="#333";out.innerHTML="PEMANASAN AJE - Harga "+h+" masih jauh dari LSMA 3645.16 (jarak "+dist.toFixed(1)+") - JANGAN ENTRY";return}
-if(c==="Biasa"||v==="Kecil"){out.style.background="#5a4a00";out.innerHTML="TUNGGU KONFIRMASI - Harga "+h+" deket LSMA tapi Candle "+c+" + Vol "+v+" belum kuat";return}
-out.style.background="#00c853";out.style.color="black";
-out.innerHTML="🔥 STRONG BUY ENTRY "+h+" SL "+(h-4)+" TP "+(h+6);
-let u=new SpeechSynthesisUtterance("Strong Buy Entry "+h);speechSynthesis.speak(u);
+  out.style.background="#5a4a00"; out.style.color="#fff";
+  out.innerHTML="STANDBY - Harga "+h.toFixed(2)+" Deket LSMA, tunggu gerak kenceng...";
 }
-</script>
-</body>
-  </html>
